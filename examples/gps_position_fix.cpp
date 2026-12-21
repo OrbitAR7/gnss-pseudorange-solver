@@ -107,7 +107,10 @@ int main() {
     SolverConfig cfg;
     cfg.convergence_threshold = 1e-4;
     cfg.max_iterations = 20;
-    cfg.apply_earth_rotation = true;  // account for earth spinning while signal travels
+    // Real measurements need the Earth-rotation (Sagnac) correction, but
+    // simulatePseudoranges does not model Earth rotation. Turning it on here
+    // would add a position error of about 30 m.
+    cfg.apply_earth_rotation = false;
     
     GNSSSolver solver(cfg);
     NavSolution result = solver.solve(sats, measurements);
@@ -192,6 +195,15 @@ int main() {
               << result.dop.vdop << "), expect:\n";
     std::cout << "  Horizontal: ~" << result.dop.hdop * noise << " m\n";
     std::cout << "  Vertical: ~" << result.dop.vdop * noise << " m\n";
+
+    // ctest runs this program, so fail if the trials disagree with the DOP
+    // prediction (a mismatch between the simulator and the solver would)
+    const double expected_h = result.dop.hdop * noise;
+    if (errors_h.size() != 100 || std::abs(rms(errors_h) - expected_h) > 0.2 * expected_h) {
+        std::cerr << "Horizontal RMS error " << rms(errors_h) << " m does not match HDOP x noise = "
+                  << expected_h << " m\n";
+        return 1;
+    }
 
     std::cout << "\n=====================================\n";
     std::cout << "   Done!\n";

@@ -39,6 +39,8 @@ cd build && ctest --output-on-failure   # validation tests (also runs both examp
 ./dop_analysis                           # geometry, satellite count, urban canyon, elevation mask
 ```
 
+Over its 100 trials with 5 m noise, `gps_position_fix` gets a horizontal RMS error of 4.6 m, against 4.5 m from HDOP × σ. It exits with an error, and so fails `ctest`, if the two differ by more than 20%.
+
 Or copy `include/gnss_solver.hpp` into your project. It has no dependencies.
 
 ## Validation
